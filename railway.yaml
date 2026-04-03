@@ -1,0 +1,45 @@
+services:
+  keycloak:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    variables:
+      # Database - Railway PostgreSQL
+      KC_DB: postgres
+      KC_DB_URL: ${{ DATABASE_URL }} # Railway provides this automatically
+      KC_DB_USERNAME: ${{ PGUSER }}
+      KC_DB_PASSWORD: ${{ PGPASSWORD }}
+
+      # Admin credentials - Set these in Railway dashboard
+      KEYCLOAK_ADMIN: ${{ KEYCLOAK_ADMIN }}
+      KEYCLOAK_ADMIN_PASSWORD: ${{ KEYCLOAK_ADMIN_PASSWORD }}
+
+      # Hostname and proxy settings for Railway
+      KC_HOSTNAME: ${{ RAILWAY_PUBLIC_DOMAIN }}
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY: edge
+      KC_PROXY_HEADERS: xforwarded
+
+      # Health and metrics
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+
+      # Webhook URL - Update this with your backend URL
+      KC_SPI_EVENTS_LISTENER_WEBHOOK_URL: ${{ WEBHOOK_URL }}
+      KC_SPI_EVENTS_LISTENER_EXT_EVENT_WEBHOOK_SERVER_URL: ${{ WEBHOOK_URL }}
+
+      # Performance settings for Railway
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0 -XX:InitialRAMPercentage=50.0 -XX:+UseG1GC
+
+    healthcheck:
+      path: /health/ready
+      port: 8080
+
+    ports:
+      - port: 8080
+        http:
+          expose: true
+
+    # Start command with realm import
+    start: start --import-realm --optimized

@@ -1,0 +1,23 @@
+# Ignore local environment files
+.env
+.env.keycloak
+.env.postgres
+
+# Ignore local data volumes (Docker)
+postgres_data/
+keycloak_themes/
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Local development
+*.local
